@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFC Freedom 250 - Live Bet Tracker</title>
+<style>
+:root{--bg:#0f1115;--surf:#181b22;--surf2:#222836;--tx:#e6e8ec;--tx2:#9aa0aa;--tx3:#6b7280;--bd:rgba(255,255,255,0.12);--bd2:rgba(255,255,255,0.24);--teal:#5eb8c7;--green:#3ecf8e;--red:#f0616d;--gold:#d4a500;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px;}
+h1{font-size:20px;font-weight:600;margin:.2rem 0 1rem;}
+h1 span{color:var(--gold);}
+h2{font-size:15px;font-weight:600;color:var(--tx2);margin:0 0 8px;}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,1fr);}}
+.mc{background:var(--surf);border-radius:10px;padding:10px 12px;}
+.mc .l{font-size:12px;color:var(--tx2);}
+.mc .v{font-size:21px;font-weight:600;margin-top:3px;}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.hint{font-size:13px;color:var(--tx2);}
+.fight{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.fh .nm{font-size:13px;font-weight:600;}
+.fh .tm{color:var(--tx3);font-weight:400;}
+.b{font-size:13px;padding:5px 11px;border:1px solid var(--bd2);border-radius:8px;background:transparent;color:var(--tx);cursor:pointer;font-family:inherit;}
+.b:hover{background:var(--surf2);}
+.b.sel{background:var(--teal);border-color:var(--teal);color:#06222a;font-weight:600;}
+.b.sm{font-size:11px;padding:3px 8px;}
+.lbl{color:var(--tx3);font-size:12px;}
+.guide{font-size:12px;color:var(--tx3);margin-top:8px;line-height:1.5;}
+.guide b{color:var(--tx2);font-weight:600;}
+.guide .gw{color:var(--green);}
+.guide .ga{color:var(--red);}
+.tk{background:var(--surf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:6px;}
+.tkh{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.tkl{display:flex;align-items:center;gap:7px;}
+.tkid{font-size:12px;font-weight:600;}
+.tkg{font-size:10px;color:var(--tx3);}
+.tkv{font-size:11px;color:var(--tx2);}
+.legs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.p{font-size:11px;padding:2px 7px;border-radius:7px;background:var(--surf2);color:var(--tx2);}
+.p.hit{background:rgba(62,207,142,0.18);color:var(--green);}
+.p.miss{background:rgba(240,97,109,0.18);color:var(--red);}
+.bd{font-size:10px;font-weight:700;padding:2px 8px;border-radius:7px;letter-spacing:.04em;}
+.bd.won{background:rgba(62,207,142,0.18);color:var(--green);}
+.bd.live{background:rgba(94,184,199,0.18);color:var(--teal);}
+.bd.lost{background:rgba(240,97,109,0.18);color:var(--red);}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>UFC Freedom 250 <span>live bet tracker</span></h1>
+<div id="sum" class="sum"></div>
+<div class="bar"><span class="hint">Tap winner, then KO / sub / decision (and round)</span><button id="resetall" class="b sm">reset all</button></div>
+<div id="fights"></div>
+<h2>Your tickets</h2>
+<div id="tickets"></div>
+</div>
+<script>
+(function(){
+var F1='F1',F2='F2',F3='F3',F4='F4',F5='F5',F6='F6',F7='F7';
+var FIGHTS=[
+{id:F1,a:'Lopes',b:'Garcia',t:'7:00',r:3},
+{id:F2,a:'Nickal',b:'Daukaus',t:'7:20',r:3},
+{id:F3,a:'Ruffy',b:'Chandler',t:'7:40',r:3},
+{id:F4,a:'Hokit',b:'Lewis',t:'8:00',r:3},
+{id:F5,a:'OMalley',b:'Zahabi',t:'8:20',r:3},
+{id:F6,a:'Pereira',b:'Gane',t:'8:40',r:5},
+{id:F7,a:'Topuria',b:'Gaethje',t:'9:10',r:5}];
+function dn(x){return x==='OMalley'?"O'Malley":x;}
+function W(f,x){return{f:f,k:'w',x:x,t:dn(x)};}
+function MK(f,x){return{f:f,k:'m',x:x,m:'KO',t:dn(x)+' KO'};}
+function MD(f,x){return{f:f,k:'m',x:x,m:'DEC',t:dn(x)+' dec'};}
+function WF(f,x){return{f:f,k:'wf',x:x,t:dn(x)+' KO/sub'};}
+function DT(f,l){return{f:f,k:'d',g:true,t:l+' dist'};}
+function DF(f,l){return{f:f,k:'d',g:false,t:l+' fin'};}
+function RD(f,x,n){return{f:f,k:'r',x:x,n:n,t:dn(x)+' R'+n};}
+var TK=[
+{id:'Bet 1',grp:'',s:0.38,p:0.722,L:[W(F6,'Pereira')]},
+{id:'Bet 2',grp:'',s:0.60,p:1.0527,L:[DF(F6,'PG'),W(F7,'Topuria')]},
+{id:'Bet 3',grp:'',s:0.10,p:69.443,L:[MD(F1,'Lopes'),MD(F2,'Nickal'),MK(F3,'Ruffy'),RD(F4,'Hokit',2),MD(F5,'OMalley'),MD(F6,'Gane'),MK(F7,'Topuria')]},
+{id:'Bet 4',grp:'',s:0.35,p:0.8047,L:[W(F6,'Pereira'),W(F7,'Topuria')]},
+{id:'Bet 5',grp:'',s:0.05,p:0.4836,L:[W(F3,'Ruffy'),W(F4,'Hokit'),W(F5,'OMalley'),MK(F7,'Gaethje')]},
+{id:'Bet 6',grp:'',s:0.10,p:3.28,L:[DT(F3,'Ruffy'),DT(F4,'Hokit'),DT(F5,'OMalley')]},
+{id:'Bet 7',grp:'',s:0.10,p:0.2278,L:[W(F2,'Nickal'),W(F3,'Ruffy'),W(F4,'Hokit'),W(F7,'Topuria')]},
+{id:'Bet 8',grp:'',s:0.10,p:0.1974,L:[MK(F3,'Ruffy'),MK(F7,'Topuria')]},
+{id:'Bet 9',grp:'',s:0.05,p:0.5353,L:[MK(F4,'Lewis'),DF(F6,'PG'),MK(F7,'Topuria')]},
+{id:'Bet 10',grp:'',s:0.10,p:0.2690,L:[W(F3,'Ruffy'),W(F6,'Pereira'),W(F7,'Topuria')]},
+{id:'Bet 11',grp:'',s:0.05,p:1.1913,L:[W(F3,'Ruffy'),W(F4,'Hokit'),DT(F6,'PG'),DT(F7,'TG')]},
+{id:'Bet 12',grp:'',s:0.05,p:0.3098,L:[W(F1,'Lopes'),W(F2,'Nickal'),W(F4,'Hokit'),W(F6,'Gane'),W(F7,'Topuria')]},
+{id:'Bet 13',grp:'',s:0.10,p:0.6520,L:[W(F4,'Hokit'),W(F5,'OMalley'),MD(F6,'Gane'),W(F7,'Topuria')]},
+{id:'Bet 14',grp:'',s:0.10,p:2.7126,L:[MD(F1,'Lopes'),MD(F2,'Nickal'),W(F3,'Ruffy'),W(F4,'Hokit'),W(F5,'OMalley'),W(F7,'Topuria')]},
+{id:'Bet 15',grp:'',s:0.05,p:0.2435,L:[W(F1,'Garcia'),W(F3,'Ruffy'),W(F4,'Hokit'),W(F5,'OMalley'),W(F7,'Topuria')]},
+{id:'Gaethje ML',grp:'hedge',s:0.25,p:1.075,L:[W(F7,'Gaethje')]},
+{id:'Chandler ML',grp:'hedge',s:0.10,p:0.475,L:[W(F3,'Chandler')]},
+{id:'Zahabi ML',grp:'hedge',s:0.10,p:0.50,L:[W(F5,'Zahabi')]},
+{id:'Moonshot',grp:'moonshot',s:0.01,p:0.6177,L:[W(F2,'Daukaus'),W(F1,'Lopes'),DF(F4,'HL'),RD(F6,'Pereira',2)]},
+{id:'KO-fest',grp:'ko fest',s:0.02,p:1.60137,L:[MK(F7,'Topuria'),MK(F6,'Pereira'),MK(F5,'OMalley'),WF(F4,'Hokit'),MK(F3,'Ruffy'),DT(F2,'ND'),DF(F1,'LG')]},
+{id:'Round-fest',grp:'exact rounds',s:0.01,p:25.78262,L:[RD(F3,'Ruffy',2),RD(F4,'Hokit',1),RD(F5,'OMalley',3),RD(F6,'Pereira',2),RD(F7,'Topuria',2)]},
+{id:'Insurance',grp:'win 2 of 3',s:0.10,p:0.36476,tol:1,L:[MK(F1,'Garcia'),W(F5,'Zahabi'),W(F6,'Pereira')]}];
+var SPEC={};SPEC[F3+'|Ruffy']=[2];SPEC[F4+'|Hokit']=[1,2];SPEC[F5+'|OMalley']=[3];SPEC[F6+'|Pereira']=[2];SPEC[F7+'|Topuria']=[2];
+function spr(fid,w){return SPEC[fid+'|'+w]||[];}
+function genR(fid,w,rounds){var sp=spr(fid,w);for(var r=1;r<=rounds;r++){if(sp.indexOf(r)<0)return r;}return rounds;}
+var st={};FIGHTS.forEach(function(f){st[f.id]={w:null,m:null,n:null};});
+function save(){try{localStorage.setItem('ufc250',JSON.stringify(st));}catch(e){}}
+try{var sv=localStorage.getItem('ufc250');if(sv){var pp=JSON.parse(sv);FIGHTS.forEach(function(f){if(pp[f.id])st[f.id]=pp[f.id];});}}catch(e){}
+function fmt(n){return String(Math.round(n*1000)/1000);}
+function legS(l,S){var o=S[l.f];if(!o||!o.w)return'pending';
+if(l.k==='w')return o.w===l.x?'hit':'miss';
+if(l.k==='wf'){if(o.w!==l.x)return'miss';if(!o.m)return'pending';return(o.m==='KO'||o.m==='SUB')?'hit':'miss';}
+if(l.k==='m'){if(o.w!==l.x)return'miss';if(!o.m)return'pending';return(l.m==='KO'?o.m==='KO':o.m==='DEC')?'hit':'miss';}
+if(l.k==='d'){if(!o.m)return'pending';return((o.m==='DEC')===l.g)?'hit':'miss';}
+if(l.k==='r'){if(o.w!==l.x)return'miss';if(!o.m)return'pending';if(o.m==='DEC')return'miss';if(o.n==null)return'pending';return o.n===l.n?'hit':'miss';}
+return'pending';}
+function statusS(t,S){var hits=0,miss=0;for(var i=0;i<t.L.length;i++){var s=legS(t.L[i],S);if(s==='hit')hits++;else if(s==='miss')miss++;}var tol=t.tol||0;if(hits>=t.L.length-tol)return'won';if(miss>tol)return'lost';return'live';}
+function cloneSt(){var S={};for(var k in st)S[k]={w:st[k].w,m:st[k].m,n:st[k].n};return S;}
+function opts(f){var o=st[f.id];
+if(o.w&&o.m&&(o.m==='DEC'||o.n!=null))return[{w:o.w,m:o.m,n:o.n}];
+var ws=o.w?[o.w]:[f.a,f.b];var out=[];
+ws.forEach(function(w){var ms=o.m?[o.m]:['DEC','KO'];
+ms.forEach(function(m){if(m==='DEC'){out.push({w:w,m:'DEC',n:null});}
+else{if(o.n!=null){out.push({w:w,m:m,n:o.n});}else{out.push({w:w,m:m,n:genR(f.id,w,f.r)});spr(f.id,w).forEach(function(sr){out.push({w:w,m:m,n:sr});});}}});});
+return out;}
+function maxWin(){var fl=FIGHTS.map(function(f){return f.id;});var ol=FIGHTS.map(opts);var best=0;var S={};
+function rec(i){if(i===fl.length){var sum=0;for(var t=0;t<TK.length;t++){if(statusS(TK[t],S)==='won')sum+=TK[t].p;}if(sum>best)best=sum;return;}var o=ol[i];for(var j=0;j<o.length;j++){S[fl[i]]=o[j];rec(i+1);}}
+rec(0);return best;}
+function candList(f){var o=st[f.id];var ws=o.w?[o.w]:[f.a,f.b];var ms=o.m?[o.m]:['DEC','KO','SUB'];var out=[];
+ws.forEach(function(w){ms.forEach(function(m){
+if(m==='DEC'){out.push({w:w,m:'DEC',n:null,lab:dn(w)+' decision'});}
+else{var ml=m==='KO'?' KO':' submission';
+if(o.n!=null){out.push({w:w,m:m,n:o.n,lab:dn(w)+ml+(spr(f.id,w).indexOf(o.n)>=0?' R'+o.n:'')});}
+else{out.push({w:w,m:m,n:genR(f.id,w,f.r),lab:dn(w)+ml});spr(f.id,w).forEach(function(sr){out.push({w:w,m:m,n:sr,lab:dn(w)+ml+' R'+sr});});}}});});
+return out;}
+function killedFor(fid,c){var S=cloneSt();S[fid]={w:c.w,m:c.m,n:(c.m==='DEC'?null:(c.n!=null?c.n:1))};var k=0;
+for(var i=0;i<TK.length;i++){if(statusS(TK[i],S)==='lost'&&statusS(TK[i],st)!=='lost')k+=TK[i].s;}return k;}
+function guide(f){var o=st[f.id];var done=o.w&&(o.m==='DEC'||((o.m==='KO'||o.m==='SUB')&&o.n!=null));if(done)return'';
+var cs=candList(f);if(!cs.length)return'';
+var bi=0,wi=0,bv=killedFor(f.id,cs[0]),wv=bv;
+for(var i=1;i<cs.length;i++){var kv=killedFor(f.id,cs[i]);if(kv<bv){bv=kv;bi=i;}if(kv>wv){wv=kv;wi=i;}}
+if(wv-bv<0.001)return '<div class="guide">No live bets ride on this fight.</div>';
+return '<div class="guide"><span class="gw">Want:</span> <b>'+cs[bi].lab+'</b> &nbsp;&middot;&nbsp; <span class="ga">Avoid:</span> <b>'+cs[wi].lab+'</b></div>';}
+function card(l,v,col){return'<div class="mc"><div class="l">'+l+'</div><div class="v"'+(col?' style="color:'+col+'"':'')+'>'+v+'</div></div>';}
+function render(){
+var staked=0,cashed=0,won=0,live=0,lost=0;
+TK.forEach(function(t){staked+=t.s;var s=statusS(t,st);if(s==='won'){cashed+=t.p;won++;}else if(s==='live')live++;else lost++;});
+var mx=maxWin();
+document.getElementById('sum').innerHTML=
+card('Staked',fmt(staked)+' SOL')+
+card('Won so far',fmt(cashed)+' SOL',cashed>0?'var(--green)':null)+
+card('Max win',fmt(mx)+' SOL','var(--gold)')+
+'<div class="mc"><div class="l">Tickets</div><div class="v" style="font-size:14px;line-height:1.45;margin-top:5px;">'+won+' won / '+live+' live<br>'+lost+' dead</div></div>';
+var fh='';
+FIGHTS.forEach(function(f){var o=st[f.id];
+fh+='<div class="fight"><div class="fh"><span class="nm">'+dn(f.a)+' vs '+dn(f.b)+' <span class="tm">'+f.t+'</span></span><button class="b sm" data-act="clear" data-f="'+f.id+'">clear</button></div><div class="frow">';
+fh+='<button class="b'+(o.w===f.a?' sel':'')+'" data-act="w" data-f="'+f.id+'" data-v="'+f.a+'">'+dn(f.a)+'</button>';
+fh+='<button class="b'+(o.w===f.b?' sel':'')+'" data-act="w" data-f="'+f.id+'" data-v="'+f.b+'">'+dn(f.b)+'</button>';
+if(o.w){fh+='<span class="lbl">by</span>';
+fh+='<button class="b'+(o.m==='KO'?' sel':'')+'" data-act="m" data-f="'+f.id+'" data-v="KO">KO/TKO</button>';
+fh+='<button class="b'+(o.m==='SUB'?' sel':'')+'" data-act="m" data-f="'+f.id+'" data-v="SUB">sub</button>';
+fh+='<button class="b'+(o.m==='DEC'?' sel':'')+'" data-act="m" data-f="'+f.id+'" data-v="DEC">decision</button>';}
+fh+='</div>';
+if(o.w&&(o.m==='KO'||o.m==='SUB')){fh+='<div class="frow" style="margin-top:7px;"><span class="lbl">round</span>';for(var r=1;r<=f.r;r++){fh+='<button class="b sm'+(o.n===r?' sel':'')+'" data-act="n" data-f="'+f.id+'" data-v="'+r+'">'+r+'</button>';}fh+='</div>';}
+fh+=guide(f);
+fh+='</div>';});
+document.getElementById('fights').innerHTML=fh;
+var order={won:0,live:1,lost:2};
+var sorted=TK.slice().sort(function(x,y){return order[statusS(x,st)]-order[statusS(y,st)];});
+var th='';
+sorted.forEach(function(t){var s=statusS(t,st);var lab=s==='won'?'WON':(s==='lost'?'DEAD':'LIVE');
+th+='<div class="tk" style="opacity:'+(s==='lost'?'0.5':'1')+';"><div class="tkh"><div class="tkl"><span class="bd '+s+'">'+lab+'</span><span class="tkid">'+t.id+'</span>'+(t.grp?'<span class="tkg">'+t.grp+'</span>':'')+'</div><span class="tkv">'+fmt(t.s)+' &rarr; '+fmt(t.p)+'</span></div><div class="legs">';
+t.L.forEach(function(l){var ls=legS(l,st);th+='<span class="p '+(ls==='hit'?'hit':(ls==='miss'?'miss':''))+'">'+l.t+'</span>';});
+th+='</div></div>';});
+document.getElementById('tickets').innerHTML=th;}
+document.body.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.act,f=b.dataset.f,v=b.dataset.v;
+if(b.id==='resetall'){FIGHTS.forEach(function(x){st[x.id]={w:null,m:null,n:null};});}
+else if(a==='clear'){st[f]={w:null,m:null,n:null};}
+else if(a==='w'){st[f].w=(st[f].w===v?null:v);st[f].m=null;st[f].n=null;}
+else if(a==='m'){st[f].m=(st[f].m===v?null:v);st[f].n=null;}
+else if(a==='n'){st[f].n=(st[f].n===parseInt(v)?null:parseInt(v));}
+else return;
+save();render();});
+render();
+})();
+</script>
+</body>
+</html>
