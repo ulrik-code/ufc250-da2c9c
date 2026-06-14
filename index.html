@@ -99,7 +99,8 @@ var TK=[
 {id:'Moonshot',grp:'moonshot',s:0.01,p:0.6177,L:[W(F2,'Daukaus'),W(F1,'Lopes'),DF(F4,'HL'),RD(F6,'Pereira',2)]},
 {id:'KO-fest',grp:'ko fest',s:0.02,p:1.60137,L:[MK(F7,'Topuria'),MK(F6,'Pereira'),MK(F5,'OMalley'),WF(F4,'Hokit'),MK(F3,'Ruffy'),DT(F2,'ND'),DF(F1,'LG')]},
 {id:'Round-fest',grp:'exact rounds',s:0.01,p:25.78262,L:[RD(F3,'Ruffy',2),RD(F4,'Hokit',1),RD(F5,'OMalley',3),RD(F6,'Pereira',2),RD(F7,'Topuria',2)]},
-{id:'Insurance',grp:'win 2 of 3',s:0.10,p:0.36476,tol:1,L:[MK(F1,'Garcia'),W(F5,'Zahabi'),W(F6,'Pereira')]}];
+{id:'Insurance',grp:'win 2 of 3',s:0.10,p:0.36476,tol:1,L:[MK(F1,'Garcia'),W(F5,'Zahabi'),W(F6,'Pereira')]},
+{id:'Bet 16',grp:'',s:0.48,p:0.77342,L:[W(F2,'Nickal'),W(F4,'Hokit')]}];
 var SPEC={};SPEC[F3+'|Ruffy']=[2];SPEC[F4+'|Hokit']=[1,2];SPEC[F5+'|OMalley']=[3];SPEC[F6+'|Pereira']=[2];SPEC[F7+'|Topuria']=[2];
 function spr(fid,w){return SPEC[fid+'|'+w]||[];}
 function genR(fid,w,rounds){var sp=spr(fid,w);for(var r=1;r<=rounds;r++){if(sp.indexOf(r)<0)return r;}return rounds;}
